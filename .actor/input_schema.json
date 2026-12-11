@@ -149,6 +149,24 @@
       "default": 10,
       "description": "Maximum number of order-book levels to request where supported."
     },
+    "includeFees": {
+      "title": "Include trading fees",
+      "type": "boolean",
+      "default": false,
+      "description": "Add a fees object to each market row: the series fee type and multiplier, and the taker and maker fee per contract and per 100 contracts at that row's price, from Kalshi's published schedule (0.07 and 0.0175 x price x (1 - price), rounded up to a cent). Costs one request per series, not per market."
+    },
+    "includeFeeCurve": {
+      "title": "Include the full fee curve",
+      "type": "boolean",
+      "default": false,
+      "description": "Add fees.curve: the same fee arithmetic at every 5 cents from 5 to 95 cents, so any fill can be priced without another run. Implies Include trading fees."
+    },
+    "includeSettlementSources": {
+      "title": "Include settlement sources",
+      "type": "boolean",
+      "default": false,
+      "description": "Add settlementSources to each market row: the name and link of each source that settles the series, exactly as Kalshi lists it, such as the Associated Press or the Bureau of Labor Statistics."
+    },
     "includeTrades": {
       "title": "Include public trades",
       "type": "boolean",

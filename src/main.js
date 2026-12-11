@@ -1,6 +1,7 @@
 import { Actor, log } from 'apify';
 import { KalshiClient } from './kalshi-client.js';
 import { normalizeMarket, passesFilters, enrichOrderbook, seriesFromTicker } from './analytics.js';
+import { feeModel, feeDetail, feeCurve, feePriceFor, settlementSourcesFrom } from './fees.js';
 
 const DEFAULTS = {
     mode: 'discovery', baseUrl: 'https://external-api.kalshi.com/trade-api/v2', marketStatus: 'open',
@@ -8,6 +9,7 @@ const DEFAULTS = {
     maxSpread: 1, minVolume: 0, minOpenInterest: 0, tradesPerMarket: 100, sortBy: 'volume_24h',
     candlePeriodMinutes: 60, monitorIntervalSeconds: 900, monitorDurationMinutes: 60,
     orderbookDepth: 10, outputFormat: 'json',
+    includeFees: false, includeFeeCurve: false, includeSettlementSources: false,
 };
 const MODES = ['discovery', 'event', 'series', 'ticker', 'trades', 'history', 'monitor'];
 const MARKET_MODES = ['discovery', 'event', 'series', 'ticker', 'monitor'];
@@ -35,6 +37,10 @@ async function push(rows, chargeFor = null) {
 }
 const freeRow = (rowType, fields) => ({ rowType, source: 'Kalshi', collectedAt: new Date().toISOString(), ...fields });
 function sumCharges() { return Object.values(charges).reduce((a, b) => a + b, 0); }
+
+/** One series read serves every market in that series, so fees, the fee curve and settlement sources cost one request per series. */
+const seriesDetailCache = new Map();
+const wantsSeriesDetail = (config) => Boolean(config.includeFees || config.includeFeeCurve || config.includeSettlementSources);
 
 await Actor.init();
 
@@ -127,6 +133,7 @@ async function run() {
         let normalized = rawMarkets.map((raw) => normalizeMarket(raw)).filter((market) => passesFilters(market, config));
         if (selectedTickers.size) normalized = normalized.filter((market) => selectedTickers.has(market.marketTicker));
         normalized = sortMarkets(normalized, config.sortBy).slice(0, config.maxMarkets);
+        if (wantsSeriesDetail(config)) normalized = await addSeriesDetail(client, normalized, config);
 
         if (config.mode === 'monitor') {
             const deadline = Date.now() + config.monitorDurationMinutes * 60_000;
@@ -240,6 +247,46 @@ function sortMarkets(markets, sortBy) {
     return markets;
 }
 
+/** One series read serves every market in that series, so feed, fees and fee curve cost one request per series. */
+async function addSeriesDetail(client, markets, config) {
+    const results = [];
+    for (const market of markets) {
+        const seriesTicker = market.seriesTicker ?? seriesFromTicker(market.marketTicker);
+        let cached = seriesTicker ? seriesDetailCache.get(seriesTicker) : null;
+        // A failed lookup is retried after five minutes, because monitor runs can last an hour and a rate limit
+        // early in the run should not cost every later snapshot its fees.
+        if (cached?.failed && Date.now() - (cached.failedAt ?? 0) > 300_000) cached = null;
+        if (seriesTicker && !cached) {
+            try {
+                const response = await client.getSeries(seriesTicker);
+                cached = { series: response.series ?? response };
+            } catch (error) {
+                log.warning(`Series detail unavailable for ${seriesTicker}: ${error.message}`);
+                cached = { failed: error.message, failedAt: Date.now() };
+            }
+            seriesDetailCache.set(seriesTicker, cached);
+        }
+        if (!seriesTicker) cached = { failed: 'No series ticker could be worked out for this market.' };
+
+        const extra = {};
+        if (config.includeFees || config.includeFeeCurve) {
+            if (cached.failed) {
+                extra.fees = { available: false, reason: `The series fee schedule could not be read: ${cached.failed}` };
+            } else {
+                const model = feeModel(cached.series, market.marketTicker);
+                const { price, priceBasis } = feePriceFor(market);
+                extra.fees = feeDetail(model, { price, priceBasis });
+                if (config.includeFeeCurve) extra.fees.curve = feeCurve(model);
+            }
+        }
+        if (config.includeSettlementSources) {
+            extra.settlementSources = cached.failed ? [] : settlementSourcesFrom(cached.series);
+        }
+        results.push({ ...market, ...extra });
+    }
+    return results;
+}
+
 async function addOrderbooks(client, markets, config) {
     const results = [];
     for (const market of markets) {
@@ -278,7 +325,8 @@ async function refreshMarkets(client, previous, config) {
         try { const result = await client.getMarket(old.marketTicker); refreshed.push(normalizeMarket(result.market ?? result)); }
         catch (error) { log.warning(`Refresh failed for ${old.marketTicker}: ${error.message}`); }
     }
-    return refreshed.filter((market) => passesFilters(market, config));
+    const filtered = refreshed.filter((market) => passesFilters(market, config));
+    return wantsSeriesDetail(config) ? addSeriesDetail(client, filtered, config) : filtered;
 }
 
 async function persistSnapshot(store, snapshot, maxHistory) {

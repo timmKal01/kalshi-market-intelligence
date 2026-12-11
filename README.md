@@ -23,6 +23,8 @@ Kalshi prediction market data with no Kalshi account and no API key. This actor 
 - Public trades per market.
 - Candles at 1, 60 or 1440 minutes over any window.
 - Category, series ticker, status, open and close time, and the market rules.
+- Trading fees, optionally: Kalshi's own fee type and multiplier for the series, the taker and maker fee per contract at the row's price, and the full curve from 5 to 95 cents.
+- Settlement sources, optionally: the name and link of every source that settles the series, as Kalshi lists them.
 - Monitor mode that re reads the selected markets on an interval and writes one timestamped snapshot each cycle.
 
 ## Input
@@ -44,6 +46,9 @@ Kalshi prediction market data with no Kalshi account and no API key. This actor 
 | `maxMarkets` | integer | `500` | Rows per run |
 | `includeOrderbook` | boolean | `false` | Add visible order book depth to each market row |
 | `orderbookDepth` | integer | `10` | Levels per side |
+| `includeFees` | boolean | `false` | Add the series fee type, multiplier and the fee per contract and per 100 contracts at the row's price |
+| `includeFeeCurve` | boolean | `false` | Add the same fee at every 5 cents from 5 to 95 cents; implies `includeFees` |
+| `includeSettlementSources` | boolean | `false` | Add the name and link of each source that settles the series |
 | `includeTrades` | boolean | `false` | Add public trades per market |
 | `tradesPerMarket` | integer | `100` | Trades per market |
 | `includeHistoricalCandles` | boolean | `false` | Add candles per market |
@@ -85,6 +90,18 @@ Kalshi prediction market data with no Kalshi account and no API key. This actor 
   "tickers": ["KXNEXTSPEAKER-31-HJEF", "KXNEXTSPEAKER-31-APRE"],
   "monitorIntervalSeconds": 900,
   "monitorDurationMinutes": 120
+}
+```
+
+### Example: markets with fees and settlement sources
+
+```json
+{
+  "mode": "discovery",
+  "maxMarkets": 50,
+  "includeFees": true,
+  "includeFeeCurve": true,
+  "includeSettlementSources": true
 }
 ```
 
@@ -136,6 +153,51 @@ Row types:
 - `note`: a free row that explains why a run returned nothing
 - `error`: a free row for one input that could not be read, such as a mistyped ticker
 
+### Fees and settlement sources
+
+With `includeFees` on, each market row carries the fee the series actually charges. This is arithmetic from Kalshi's published schedule, effective 7 July 2026, not an estimate:
+
+```json
+"fees": {
+  "available": true,
+  "feeType": "quadratic",
+  "feeMultiplier": 1,
+  "makerFeeMultiplier": 0,
+  "price": 0.06,
+  "priceBasis": "yes_ask",
+  "takerFeePerContract": 0.01,
+  "takerFeeExactPerContract": 0.003948,
+  "makerFeePerContract": 0,
+  "takerFeePer100Contracts": 0.4,
+  "makerFeePer100Contracts": 0,
+  "formula": "round_up(multiplier x rate x contracts x price x (1 - price)); taker rate 0.07, maker rate 0.0175",
+  "rounding": "fee plus position cost rounded up to a cent, as Kalshi prints it for a non-direct member",
+  "scheduleVersion": "Kalshi fee schedule, effective 2026-07-07",
+  "curve": [
+    { "price": 0.05, "takerFeePerContract": 0.01, "makerFeePerContract": 0 },
+    { "price": 0.5, "takerFeePerContract": 0.02, "makerFeePerContract": 0 },
+    { "price": 0.95, "takerFeePerContract": 0.01, "makerFeePerContract": 0 }
+  ]
+}
+```
+
+- The fee is priced at the YES ask, because a midpoint between a 5 cent bid and a 6 cent ask is not a price anyone can trade at, and rounding a 5.5 cent position cost up to a cent would invent half a cent of fee. `priceBasis` says which quote was used.
+- `quadratic` series charge a taker fee and no maker fee. `quadratic_with_maker_fees` charges both. A series whose multiplier is 0 charges nothing, and the row says 0 rather than a rounded position cost.
+- The rounding is Kalshi's own table rounding: the fee plus the position cost is rounded up to a cent. That is why one contract at 5 cents costs a full cent, and why `takerFeeExactPerContract` is there for anyone reconciling a direct member balance, which rounds to $0.0001 instead.
+- A fee type that does not follow the formula, such as `flat`, gets the fee type but no invented number.
+- The curve is the same arithmetic at every 5 cents from 5 to 95 cents, so a fill can be priced at any level without another run.
+
+With `includeSettlementSources` on, each market row carries the series' settlement sources exactly as Kalshi lists them:
+
+```json
+"settlementSources": [
+  { "name": "The Economist", "url": "https://www.economist.com/" },
+  { "name": "Reuters", "url": "https://www.reuters.com/" }
+]
+```
+
+Fees and settlement sources cost one request per series, not per market, and the result is reused across the run. A series that cannot be read leaves the field unavailable on its own rows and never fails the run.
+
 Snapshot history lives in the named key value store `kalshi-market-intelligence-history`, one record per market, so it survives between runs. `RUN-METADATA` in the same store records what the run did, including Kalshi's exchange status.
 
 ## How it works
@@ -143,7 +205,7 @@ Snapshot history lives in the named key value store `kalshi-market-intelligence-
 1. Discovery pages `/events?status=...&with_nested_markets=true` and collects the markets nested inside each event. Kalshi's own market pagination is newest first and dominated by combo markets, which is why this path is used instead.
 2. Every market is normalised to dollars, a midpoint probability, spread, volume and open interest. The series ticker comes from the market ticker prefix, because Kalshi does not put `series_ticker` on a market object.
 3. Your filters run locally, then rows are sorted and cut down to `maxMarkets`.
-4. Optional extras are fetched per market: order book, trades and candles.
+4. Optional extras are fetched per market: order book, trades and candles. Fees and settlement sources are fetched once per series instead, because every market in a series shares them.
 5. Requests are paced, time out after 30 seconds, and retry only on rate limits, server errors and network failures. A 404 or a 400 is treated as an answer, not something to retry.
 
 Only Kalshi's documented public endpoints are used. No login, no cookies, no proxy, no headless browser.
@@ -155,6 +217,7 @@ Only Kalshi's documented public endpoints are used. No login, no cookies, no pro
 - `volume` is Kalshi's cumulative contract count, not executable size. Use `liquidity` from the order book for that.
 - `settled` markets are limited to what Kalshi keeps on the live endpoint. Very old settled markets may need a ticker that Kalshi still serves.
 - Monitor mode holds the run open, so keep `monitorDurationMinutes` at or under the timeout you have set for the actor.
+- Fee figures are Kalshi's published schedule applied to the row's price. Your own fill can differ: direct members round to $0.0001, and a series can change its fee multiplier, so the row also carries the schedule version it was computed from.
 
 ## Pricing
 
