@@ -1,0 +1,17 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Output schema of Kalshi Market Intelligence",
+    "description": "Rows go to the default dataset: one per market, trade, candle or snapshot, plus free note and error rows. Snapshot history is kept in the named key-value store kalshi-market-intelligence-history.",
+    "properties": {
+        "markets": {
+            "type": "string",
+            "title": "Dataset",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "snapshotHistory": {
+            "type": "string",
+            "title": "Snapshot history",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+        }
+    }
+}

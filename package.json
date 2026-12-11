@@ -1,0 +1,10 @@
+{
+  "name": "kalshi-market-intelligence",
+  "version": "1.0.0",
+  "description": "Read-only Kalshi prediction market discovery, market data, trade, candle and snapshot analytics Actor for Apify.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "start": "node src/main.js", "test": "node --test" },
+  "dependencies": { "apify": "^3.4.0" },
+  "engines": { "node": ">=20.0.0" }
+}

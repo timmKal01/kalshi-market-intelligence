@@ -1,0 +1,104 @@
+{
+    "actorSpecification": 1,
+    "fields": {},
+    "views": {
+        "overview": {
+            "title": "Markets",
+            "transformation": {
+                "fields": [
+                    "title",
+                    "marketTicker",
+                    "seriesTicker",
+                    "category",
+                    "status",
+                    "impliedProbability",
+                    "yesBid",
+                    "yesAsk",
+                    "spread",
+                    "volume",
+                    "openInterest",
+                    "closeTime",
+                    "rowType"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "title": { "label": "Market", "format": "text" },
+                    "marketTicker": { "label": "Ticker", "format": "text" },
+                    "seriesTicker": { "label": "Series", "format": "text" },
+                    "category": { "label": "Category", "format": "text" },
+                    "status": { "label": "Status", "format": "text" },
+                    "impliedProbability": { "label": "Implied %", "format": "number" },
+                    "yesBid": { "label": "YES bid $", "format": "number" },
+                    "yesAsk": { "label": "YES ask $", "format": "number" },
+                    "spread": { "label": "Spread $", "format": "number" },
+                    "volume": { "label": "Volume", "format": "number" },
+                    "openInterest": { "label": "Open interest", "format": "number" },
+                    "closeTime": { "label": "Closes", "format": "text" },
+                    "rowType": { "label": "Row", "format": "text" }
+                }
+            }
+        },
+        "trades": {
+            "title": "Trades",
+            "transformation": {
+                "fields": [
+                    "rowType",
+                    "marketTicker",
+                    "ticker",
+                    "created_time",
+                    "count_fp",
+                    "yes_price_dollars",
+                    "no_price_dollars",
+                    "taker_side",
+                    "collectedAt"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "rowType": { "label": "Row", "format": "text" },
+                    "marketTicker": { "label": "Market", "format": "text" },
+                    "created_time": { "label": "Time", "format": "text" },
+                    "count_fp": { "label": "Contracts", "format": "number" },
+                    "yes_price_dollars": { "label": "YES $", "format": "number" },
+                    "no_price_dollars": { "label": "NO $", "format": "number" },
+                    "taker_side": { "label": "Taker", "format": "text" }
+                }
+            }
+        },
+        "candles": {
+            "title": "Candles",
+            "transformation": {
+                "fields": [
+                    "rowType",
+                    "marketTicker",
+                    "seriesTicker",
+                    "periodMinutes",
+                    "end_period_ts",
+                    "volume_fp",
+                    "open_interest_fp",
+                    "price",
+                    "yes_bid",
+                    "yes_ask"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "rowType": { "label": "Row", "format": "text" },
+                    "marketTicker": { "label": "Market", "format": "text" },
+                    "seriesTicker": { "label": "Series", "format": "text" },
+                    "periodMinutes": { "label": "Interval (min)", "format": "number" },
+                    "end_period_ts": { "label": "Period end (epoch)", "format": "number" },
+                    "volume_fp": { "label": "Volume", "format": "number" },
+                    "open_interest_fp": { "label": "Open interest", "format": "number" },
+                    "price": { "label": "Price", "format": "object" },
+                    "yes_bid": { "label": "YES bid", "format": "object" },
+                    "yes_ask": { "label": "YES ask", "format": "object" }
+                }
+            }
+        }
+    }
+}

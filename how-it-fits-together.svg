@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660" role="img" aria-label="How it fits together: Kalshi's public API feeds this actor, which returns odds, liquidity and candles as JSON, CSV or over the Apify API">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8a8a"/>
+    </marker>
+    <marker id="arrowDim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b6b6b"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="660" fill="#1b1b1b"/>
+
+  <text x="32" y="52" fill="#f2f2f2" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="25" font-weight="600">How it fits together</text>
+  <line x1="32" y1="72" x2="1068" y2="72" stroke="#4a4a4a" stroke-width="1"/>
+
+  <!-- panels -->
+  <rect x="32" y="96" width="196" height="524" rx="4" fill="none" stroke="#4a4a4a" stroke-width="1.2"/>
+  <rect x="286" y="96" width="216" height="524" rx="4" fill="none" stroke="#4a4a4a" stroke-width="1.2"/>
+  <rect x="560" y="96" width="232" height="524" rx="4" fill="none" stroke="#4a4a4a" stroke-width="1.2"/>
+
+  <text x="130" y="126" fill="#d8d8d8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" text-anchor="middle">Kalshi public API</text>
+  <text x="394" y="126" fill="#d8d8d8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" text-anchor="middle">This Apify actor</text>
+  <text x="676" y="126" fill="#d8d8d8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" text-anchor="middle">What you get</text>
+
+  <!-- column 1 boxes -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" fill="#ededed" text-anchor="middle">
+    <rect x="52" y="152" width="156" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="130" y="184">Markets<tspan x="130" dy="19">and events</tspan></text>
+
+    <rect x="52" y="266" width="156" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="130" y="298">Public<tspan x="130" dy="19">order book</tspan></text>
+
+    <rect x="52" y="380" width="156" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="130" y="412">Public trades<tspan x="130" dy="19">and candles</tspan></text>
+  </g>
+
+  <!-- column 2 boxes -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" fill="#ededed" text-anchor="middle">
+    <rect x="306" y="152" width="176" height="76" rx="6" fill="#2a2a2a" stroke="#4a4a4a"/>
+    <text x="394" y="184">Discovery by event<tspan x="394" dy="19">busiest first</tspan></text>
+
+    <rect x="306" y="266" width="176" height="76" rx="6" fill="#2a2a2a" stroke="#4a4a4a"/>
+    <text x="394" y="298">Odds, spread<tspan x="394" dy="19">and liquidity</tspan></text>
+
+    <rect x="306" y="380" width="176" height="76" rx="6" fill="#2a2a2a" stroke="#4a4a4a"/>
+    <text x="394" y="412">Trades and<tspan x="394" dy="19">candles</tspan></text>
+
+    <rect x="306" y="494" width="176" height="76" rx="6" fill="#2a2a2a" stroke="#4a4a4a"/>
+    <text x="394" y="526">Monitor<tspan x="394" dy="19">snapshots</tspan></text>
+  </g>
+
+  <!-- column 3 boxes -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" fill="#ededed" text-anchor="middle">
+    <rect x="580" y="152" width="192" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="676" y="184">Implied probability<tspan x="676" dy="19">and YES/NO quotes</tspan></text>
+
+    <rect x="580" y="266" width="192" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="676" y="298">Spread and<tspan x="676" dy="19">order-book depth</tspan></text>
+
+    <rect x="580" y="380" width="192" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="676" y="412">24h volume and<tspan x="676" dy="19">open interest</tspan></text>
+
+    <rect x="580" y="494" width="192" height="76" rx="6" fill="#232323" stroke="#3d3d3d"/>
+    <text x="676" y="526">Candles and<tspan x="676" dy="19">snapshot history</tspan></text>
+  </g>
+
+  <!-- output boxes -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" fill="#ededed" text-anchor="middle">
+    <rect x="852" y="152" width="196" height="76" rx="6" fill="#232323" stroke="#4a4a4a"/>
+    <text x="950" y="184">JSON, CSV or<tspan x="950" dy="19">the API</tspan></text>
+
+    <rect x="852" y="280" width="196" height="76" rx="6" fill="#232323" stroke="#4a4a4a"/>
+    <text x="950" y="312">AI agents over<tspan x="950" dy="19">Apify MCP</tspan></text>
+
+    <rect x="852" y="408" width="196" height="76" rx="6" fill="#232323" stroke="#4a4a4a"/>
+    <text x="950" y="440">Schedules and<tspan x="950" dy="19">monitor runs</tspan></text>
+  </g>
+
+  <!-- arrows: sources to actor -->
+  <g stroke="#8a8a8a" stroke-width="1.4" fill="none" marker-end="url(#arrow)">
+    <path d="M 208 190 L 300 190"/>
+    <path d="M 208 304 L 300 304"/>
+    <path d="M 208 418 L 300 418"/>
+  </g>
+
+  <!-- arrows: actor to results -->
+  <g stroke="#8a8a8a" stroke-width="1.4" fill="none" marker-end="url(#arrow)">
+    <path d="M 482 190 L 574 190"/>
+    <path d="M 482 304 L 574 304"/>
+    <path d="M 482 418 L 574 418"/>
+    <path d="M 482 532 L 574 532"/>
+  </g>
+
+  <!-- arrows: results to outputs -->
+  <g stroke="#8a8a8a" stroke-width="1.4" fill="none" marker-end="url(#arrow)">
+    <path d="M 772 190 C 810 190, 812 190, 846 190"/>
+    <path d="M 772 318 C 810 318, 812 318, 846 318"/>
+    <path d="M 772 446 C 810 446, 812 446, 846 446"/>
+  </g>
+
+  <!-- schedule loop back into the actor -->
+  <path d="M 950 484 C 950 588, 700 606, 480 588 C 430 583, 400 566, 394 572" stroke="#6b6b6b" stroke-width="1.2" stroke-dasharray="4 4" fill="none" marker-end="url(#arrowDim)"/>
+  <text x="700" y="618" fill="#9a9a9a" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle">a schedule runs it again and only new markets are new rows</text>
+</svg>

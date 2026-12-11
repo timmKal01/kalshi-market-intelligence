@@ -1,0 +1,266 @@
+{
+  "title": "Kalshi Market Intelligence input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Collection mode",
+      "type": "string",
+      "editor": "select",
+      "default": "discovery",
+      "enum": [
+        "discovery",
+        "event",
+        "series",
+        "ticker",
+        "trades",
+        "history",
+        "monitor"
+      ],
+      "enumTitles": [
+        "Discover markets",
+        "Event and its markets",
+        "Series and its markets",
+        "Specific market tickers",
+        "Public trades",
+        "Historical candles",
+        "Monitor market snapshots"
+      ],
+      "description": "Choose which Kalshi data collection workflow to run."
+    },
+    "baseUrl": {
+      "title": "Kalshi API base URL",
+      "type": "string",
+      "editor": "textfield",
+      "default": "https://external-api.kalshi.com/trade-api/v2",
+      "description": "Use the official public Trade API base URL unless Kalshi documents a replacement."
+    },
+    "marketStatus": {
+      "title": "Market status",
+      "type": "string",
+      "editor": "select",
+      "default": "open",
+      "enum": [
+        "all",
+        "unopened",
+        "open",
+        "closed",
+        "settled"
+      ],
+      "description": "Configure Market status for this Actor run."
+    },
+    "sortBy": {
+      "title": "Sort by",
+      "type": "string",
+      "editor": "select",
+      "default": "volume_24h",
+      "enum": [
+        "volume_24h",
+        "volume",
+        "open_interest",
+        "close_time",
+        "none"
+      ],
+      "enumTitles": [
+        "Traded in the last 24 hours",
+        "Total traded volume",
+        "Open interest",
+        "Closing soonest",
+        "Kalshi's order"
+      ],
+      "description": "How to choose which markets to keep when more match than maxMarkets."
+    },
+    "categories": {
+      "title": "Categories",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional local category filter, matched against the category Kalshi gives the market's event, such as Sports, Elections or Crypto."
+    },
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional case-insensitive search across ticker, title, subtitle, event and rules."
+    },
+    "tickers": {
+      "title": "Market tickers",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Required for ticker mode; optional ticker restriction for other modes."
+    },
+    "eventTickers": {
+      "title": "Event tickers",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Event tickers to collect when using event mode."
+    },
+    "seriesTickers": {
+      "title": "Series tickers",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Series tickers to collect when using series mode."
+    },
+    "minVolume": {
+      "title": "Minimum cumulative volume",
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Keep markets whose cumulative traded volume is at least this value."
+    },
+    "minOpenInterest": {
+      "title": "Minimum open interest",
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Keep markets whose open interest is at least this value."
+    },
+    "maxSpread": {
+      "title": "Maximum spread (dollars)",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 1,
+      "description": "Keep markets whose calculated bid-ask spread is no greater than this dollar amount."
+    },
+    "onlyPriced": {
+      "title": "Only markets with usable prices",
+      "type": "boolean",
+      "default": false,
+      "description": "When enabled, exclude markets without usable YES bid and ask prices."
+    },
+    "includeOrderbook": {
+      "title": "Attempt current order-book retrieval",
+      "type": "boolean",
+      "default": false,
+      "description": "Attempt to retrieve order-book depth. This endpoint may require Kalshi API credentials."
+    },
+    "orderbookDepth": {
+      "title": "Order-book depth",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 10,
+      "description": "Maximum number of order-book levels to request where supported."
+    },
+    "includeTrades": {
+      "title": "Include public trades",
+      "type": "boolean",
+      "default": false,
+      "description": "When enabled, collect recent public trades for each selected market."
+    },
+    "tradesPerMarket": {
+      "title": "Maximum trades per market",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 100,
+      "description": "Maximum number of public trades to request for each market."
+    },
+    "includeHistoricalCandles": {
+      "title": "Include historical candles",
+      "type": "boolean",
+      "default": false,
+      "description": "When enabled, collect historical price candles for selected markets."
+    },
+    "candlePeriodMinutes": {
+      "title": "Candle interval (minutes)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 1440,
+      "default": 60,
+      "description": "Candle interval in minutes. Kalshi supports 1, 60 and 1440; any other value is rounded to the nearest of those. 1-minute candles are capped at 3 days of history."
+    },
+    "historyStart": {
+      "title": "History start (ISO date/time)",
+      "type": "string",
+      "editor": "textfield",
+      "default": "",
+      "description": "Blank defaults to the last 7 days."
+    },
+    "historyEnd": {
+      "title": "History end (ISO date/time)",
+      "type": "string",
+      "editor": "textfield",
+      "default": "",
+      "description": "Blank defaults to now."
+    },
+    "snapshotEnabled": {
+      "title": "Save timestamped snapshots",
+      "type": "boolean",
+      "default": true,
+      "description": "Save timestamped market snapshots in a persistent Apify key-value store."
+    },
+    "monitorIntervalSeconds": {
+      "title": "Monitor interval seconds",
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 86400,
+      "default": 900,
+      "description": "Wait time between successive market monitoring snapshots."
+    },
+    "monitorDurationMinutes": {
+      "title": "Monitor duration minutes",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1440,
+      "default": 60,
+      "description": "Total duration for monitor mode."
+    },
+    "maxMarkets": {
+      "title": "Maximum markets",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 500,
+      "description": "Maximum number of markets to collect in one run."
+    },
+    "maxPages": {
+      "title": "Maximum API pages",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 50,
+      "description": "Maximum number of paginated API responses to retrieve."
+    },
+    "pageSize": {
+      "title": "Markets per API page",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 200,
+      "description": "Number of markets requested per API page, subject to Kalshi API limits."
+    },
+    "requestDelayMs": {
+      "title": "Delay between API requests (ms)",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000,
+      "default": 250,
+      "description": "Minimum delay between API requests to reduce request bursts."
+    },
+    "maxRetries": {
+      "title": "Maximum retries",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 4,
+      "description": "Maximum number of retry attempts for retryable API errors."
+    },
+    "outputFormat": {
+      "title": "Additional export",
+      "type": "string",
+      "editor": "select",
+      "default": "json",
+      "enum": [
+        "json",
+        "csv",
+        "both"
+      ],
+      "description": "Choose JSON dataset output, an additional CSV export, or both."
+    }
+  },
+  "required": [
+    "mode"
+  ]
+}
