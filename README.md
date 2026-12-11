@@ -4,6 +4,8 @@ Kalshi prediction market data with no Kalshi account and no API key. This actor 
 
 ![How it fits together](https://raw.githubusercontent.com/timmKal01/kalshi-market-intelligence/master/how-it-fits-together.svg)
 
+![How it works: one run, one market row, the visible order book, then the dataset](https://raw.githubusercontent.com/timmKal01/kalshi-market-intelligence/master/assets/demo-how-it-works.gif)
+
 ## Three things that make it different
 
 **It finds real markets.** Paginating Kalshi's raw market list is a trap: the first 30,000 open markets we sampled were all zero volume `KXMVE` combo markets. This actor reads Kalshi's events instead, where the actual markets live, and each event also carries the category and series ticker, so you get both for free. A bare run returns the 500 open markets that traded the most in the last 24 hours, with zero combo noise.
