@@ -31,9 +31,9 @@
     "baseUrl": {
       "title": "Kalshi API base URL",
       "type": "string",
-      "editor": "textfield",
+      "editor": "hidden",
       "default": "https://external-api.kalshi.com/trade-api/v2",
-      "description": "Use the official public Trade API base URL unless Kalshi documents a replacement."
+      "description": "Advanced. The official public Trade API base URL. Leave it alone unless Kalshi documents a replacement."
     },
     "marketStatus": {
       "title": "Market status",
@@ -47,7 +47,14 @@
         "closed",
         "settled"
       ],
-      "description": "Configure Market status for this Actor run."
+      "enumTitles": [
+        "Any status",
+        "Not open yet",
+        "Open for trading",
+        "Closed, awaiting settlement",
+        "Settled"
+      ],
+      "description": "Which markets to consider: still trading, not open yet, closed, settled, or any of them."
     },
     "sortBy": {
       "title": "Sort by",
@@ -129,10 +136,10 @@
       "description": "When enabled, exclude markets without usable YES bid and ask prices."
     },
     "includeOrderbook": {
-      "title": "Attempt current order-book retrieval",
+      "title": "Include order book depth",
       "type": "boolean",
       "default": false,
-      "description": "Attempt to retrieve order-book depth. This endpoint may require Kalshi API credentials."
+      "description": "Add visible order book depth to each market row: levels, contracts and notional on the YES and NO side. No credentials needed."
     },
     "orderbookDepth": {
       "title": "Order-book depth",
@@ -189,6 +196,7 @@
       "title": "Save timestamped snapshots",
       "type": "boolean",
       "default": true,
+      "prefill": false,
       "description": "Save timestamped market snapshots in a persistent Apify key-value store."
     },
     "monitorIntervalSeconds": {
@@ -213,39 +221,44 @@
       "minimum": 1,
       "maximum": 10000,
       "default": 500,
+      "prefill": 50,
       "description": "Maximum number of markets to collect in one run."
     },
     "maxPages": {
       "title": "Maximum API pages",
       "type": "integer",
+      "editor": "hidden",
       "minimum": 1,
       "maximum": 1000,
       "default": 50,
-      "description": "Maximum number of paginated API responses to retrieve."
+      "description": "Advanced. Maximum number of paginated API responses to retrieve."
     },
     "pageSize": {
       "title": "Markets per API page",
       "type": "integer",
+      "editor": "hidden",
       "minimum": 1,
       "maximum": 1000,
       "default": 200,
-      "description": "Number of markets requested per API page, subject to Kalshi API limits."
+      "description": "Advanced. Number of markets requested per API page, subject to Kalshi API limits."
     },
     "requestDelayMs": {
       "title": "Delay between API requests (ms)",
       "type": "integer",
+      "editor": "hidden",
       "minimum": 0,
       "maximum": 10000,
       "default": 250,
-      "description": "Minimum delay between API requests to reduce request bursts."
+      "description": "Advanced. Minimum delay between API requests to reduce request bursts."
     },
     "maxRetries": {
       "title": "Maximum retries",
       "type": "integer",
+      "editor": "hidden",
       "minimum": 0,
       "maximum": 8,
       "default": 4,
-      "description": "Maximum number of retry attempts for retryable API errors."
+      "description": "Advanced. Maximum number of retry attempts for retryable API errors."
     },
     "outputFormat": {
       "title": "Additional export",
@@ -259,8 +272,5 @@
       ],
       "description": "Choose JSON dataset output, an additional CSV export, or both."
     }
-  },
-  "required": [
-    "mode"
-  ]
+  }
 }

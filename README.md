@@ -1,4 +1,4 @@
-# Kalshi Prediction Market Scraper: Live Odds and Candles
+# Kalshi Scraper: Live Odds, Order Book and Candles
 
 Kalshi prediction market data with no Kalshi account and no API key. This actor reads Kalshi's official public Trade API and returns live odds as implied probability, YES and NO bid and ask, spread, 24 hour volume, open interest, visible order book depth, public trades and historical candles.
 

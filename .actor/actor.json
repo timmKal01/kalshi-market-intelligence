@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "kalshi-market-intelligence",
-  "title": "Kalshi Prediction Market Scraper: Live Odds & Candles",
+  "title": "Kalshi Scraper: Live Odds, Order Book & Candles",
   "description": "Kalshi prediction market data with no account and no API key: implied probability, YES and NO quotes, spread, 24h volume, open interest, order book depth, public trades and candles. Discovery reads Kalshi events, so you get real markets instead of zero volume combos.",
   "version": "0.2",
   "meta": { "templateId": "js-start" },
